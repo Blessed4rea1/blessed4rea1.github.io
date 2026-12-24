@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdiqafar Mohamoud | Computer Engineer</title>
+<meta name="description" content="MSc Computer Engineering. Compilers, computer architecture, AI and automation projects.">
+<meta property="og:title" content="Abdiqafar Mohamoud | Computer Engineer">
+<meta property="og:description" content="Compilers, computer architecture, AI and automation projects.">
+<style>
+:root{--bg:#e8eeeb;--ink:#13231e;--soft:#4a5d56;--line:#b9c7c1;--hot:#c93a1a;--cell:#d3ddd8}
+@media (prefers-color-scheme:dark){:root{--bg:#101a17;--ink:#e6eeea;--soft:#9fb1aa;--line:#2f423b;--hot:#ff7a57;--cell:#1d2c27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:680px;margin:auto;padding:40px 20px 56px}
+h1{font-size:clamp(2.5rem,12vw,4.6rem);line-height:.98;letter-spacing:-.035em;margin:0 0 18px;font-weight:800}
+h2{font-size:1.35rem;letter-spacing:-.01em;margin:52px 0 6px}
+p{margin:0 0 14px;max-width:58ch}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.soft{color:var(--soft)}
+#cache{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin:28px 0 8px}
+#cache i{aspect-ratio:1;background:var(--cell);border-radius:2px;transition:background .5s}
+#cache i.on{background:var(--ink)}
+#cache i.new{background:var(--hot);transition:none}
+.cap{font-size:.875rem;color:var(--soft)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+.btns a{padding:12px 18px;border:2px solid var(--ink);border-radius:4px;font-weight:650;text-decoration:none}
+.btns a:first-child{background:var(--ink);color:var(--bg)}
+.btns a:hover{border-color:var(--hot);background:var(--hot);color:var(--bg)}
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--line)}
+li a{display:block;padding:16px 0;text-decoration:none}
+li strong{display:block;font-size:1.1rem}
+li a:hover strong{color:var(--hot);text-decoration:underline}
+li span{color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Abdiqafar Mohamoud</h1>
+  <p>I'm a computer engineer working from the hardware up: compilers, caches, and the AI and automation that run on top of them.</p>
+  <p class="soft">MSc Computer Engineering. Open to remote DevOps roles.</p>
+
+  <div id="cache" aria-hidden="true"></div>
+  <p class="cap">A small cache with least-recently-used replacement, running live. The full simulator is PyCacheLab, below.</p>
+
+  <!-- To add LinkedIn or email, copy a link line below and change it. -->
+  <nav class="btns" aria-label="Main links">
+    <a href="https://github.com/Blessed4rea1">GitHub</a>
+    <a href="https://github.com/Blessed4rea1/Professional-Certifications">Certifications</a>
+    <a href="https://www.instagram.com/blessed4rea1">Instagram</a>
+    <a href="https://www.tiktok.com/@blessed4rea10121">TikTok</a>
+  </nav>
+
+  <h2>Selected projects</h2>
+  <ul>
+    <li><a href="https://github.com/Blessed4rea1/minicc-riscv"><strong>minicc-riscv</strong><span>A compiler from a small C-like language to RISC-V assembly, written from scratch in C11 and tested against GCC.</span></a></li>
+    <li><a href="https://github.com/Blessed4rea1/PyCacheLab"><strong>PyCacheLab</strong><span>A cache simulator in Python with set-associative caching, automated tests and benchmarks.</span></a></li>
+    <li><a href="https://github.com/Blessed4rea1/FloodWatch"><strong>FloodWatch</strong><span>A flood monitoring and early warning system.</span></a></li>
+    <li><a href="https://github.com/Blessed4rea1/NOVA-VIDEO-STUDIO"><strong>Nova Video Studio</strong><span>Automated vertical video production with AI narration and captions, built on Python and FFmpeg.</span></a></li>
+  </ul>
+
+  <h2>In development</h2>
+  <p><strong>NOVA Intelligence.</strong> An AI agent system designed to improve itself under supervision: changes are checked before they go live and can be rolled back.</p>
+
+  <h2>Client-facing work</h2>
+  <p>I built the front end and back end of <a href="https://novalinksmedia.com">novalinksmedia.com</a>, the website of influencer marketing agency Nova Links Media.</p>
+</main>
+<script>
+// 16 sets, 4 ways, LRU replacement
+const SETS=16,WAYS=4,box=document.getElementById('cache');
+const cells=Array.from({length:SETS*WAYS},()=>box.appendChild(document.createElement('i')));
+const sets=Array.from({length:SETS},()=>Array.from({length:WAYS},()=>({tag:null,used:0})));
+let t=0;
+function access(){
+  const addr=Math.floor(Math.random()*SETS*7),s=addr%SETS,tag=Math.floor(addr/SETS),set=sets[s];
+  let w=set.findIndex(l=>l.tag===tag);
+  if(w<0){w=set.reduce((m,l,i)=>l.used<set[m].used?i:m,0);set[w].tag=tag}
+  set[w].used=++t;
+  cells.forEach(c=>c.classList.remove('new'));
+  cells[w*SETS+s].classList.add('on','new');
+}
+for(let i=0;i<30;i++)access();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>document.hidden||access(),450);
+</script>
+</body>
+</html>
