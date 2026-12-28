@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision First</title>
+<meta name="description" content="Someone asked for a dashboard. Find out whether they need one.">
+<style>
+:root{--bg:#fff;--ink:#1b1d2a;--soft:#5b6072;--line:#8a90a3;--panel:#ffd84d;--panel-ink:#1b1d2a;--focus:#2447d8}
+@media (prefers-color-scheme:dark){:root{--bg:#171924;--ink:#f1f2f7;--soft:#aab0c2;--line:#6d7489;--focus:#9db2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:auto;padding:48px 24px}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance}
+header p{max-width:56ch;margin:0 0 12px;color:var(--soft)}
+.examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:6px;padding:7px 13px;cursor:pointer}
+button:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:36px;align-items:start}
+form{display:grid;gap:20px}
+form>label{display:grid;gap:6px;font-weight:600}
+small{font-weight:400;color:var(--soft)}
+input:not([type=radio]),select{font:inherit;font-weight:400;width:100%;min-width:0;padding:10px 12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+.result{position:sticky;top:24px;background:var(--panel);color:var(--panel-ink);padding:28px;border-radius:10px;overflow-wrap:anywhere}
+.result h2{font-size:1.9rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+.result h3{font-size:1rem;margin:20px 0 4px}
+.result p{margin:0 0 10px}
+.result button{margin-top:12px}
+#caution{font-weight:600}
+footer{margin-top:48px;color:var(--soft);font-size:.9rem}
+footer a{color:inherit}
+@media (max-width:760px){main{padding:32px 18px}.cols{grid-template-columns:1fr;gap:32px}.result{position:static;order:-1}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Someone asked for a dashboard.</h1>
+    <p>Before you build it, find out which decision is hard. You might not need a dashboard at all.</p>
+    <p class="examples">Try one:
+      <button type="button" data-example="sales">Sales dashboard</button>
+      <button type="button" data-example="stock">Stock levels</button>
+      <button type="button" data-example="office">Office move</button>
+      <button type="button" data-example="blank">Start blank</button>
+    </p>
+  </header>
+  <div class="cols">
+    <form id="form" autocomplete="off">
+      <label>What did they ask for?<input name="request"></label>
+      <label>Which decision are they finding difficult?<input name="decision"></label>
+      <label>Who makes that decision?<input name="owner"></label>
+      <fieldset><legend>If the answer surprised them, would they do something different?</legend>
+        <label><input type="radio" name="wouldAct" value="yes" checked>Yes</label>
+        <label><input type="radio" name="wouldAct" value="no">Not really</label>
+      </fieldset>
+      <label>Is there a clear point where they'd act? <small>Leave empty if it takes judgement</small><input name="trigger" placeholder="e.g. stock falls below 10"></label>
+      <label>How often does the decision come round?
+        <select name="frequency"><option value="daily">Daily</option><option value="weekly" selected>Weekly or monthly</option><option value="quarterly">A few times a year</option><option value="once">Once</option></select></label>
+      <label>Does the data exist?
+        <select name="data"><option value="yes" selected>Yes</option><option value="partly">Partly</option><option value="no">No</option></select></label>
+    </form>
+    <section class="result" aria-live="polite" aria-label="Recommendation">
+      <h2 id="title"></h2>
+      <p id="why"></p>
+      <p id="caution"></p>
+      <h3>Next step</h3>
+      <p id="next"></p>
+      <button type="button" id="copy">Copy as text</button>
+    </section>
+  </div>
+  <footer>Nothing you type leaves this page. <a href="https://github.com/Blessed4rea1/blessed4rea1.github.io/tree/main/decision-first">Code and tests</a></footer>
+</main>
+<script type="module">
+import { recommend, toText } from './logic.js';
+
+const EXAMPLES = {
+  sales: { request: 'A sales dashboard', decision: '', owner: 'Head of sales', wouldAct: 'yes', trigger: '', frequency: 'weekly', data: 'yes' },
+  stock: { request: 'A live stock dashboard', decision: 'When to reorder', owner: 'Priya', wouldAct: 'yes', trigger: 'stock falls below 10', frequency: 'daily', data: 'yes' },
+  office: { request: 'An office cost dashboard', decision: 'Whether to renew the lease', owner: 'The founder', wouldAct: 'yes', trigger: '', frequency: 'once', data: 'partly' },
+  blank: { request: '', decision: '', owner: '', wouldAct: 'yes', trigger: '', frequency: 'weekly', data: 'yes' },
+};
+
+const $ = (id) => document.getElementById(id);
+const form = $('form');
+const answers = () => Object.fromEntries(new FormData(form));
+
+function render() {
+  const r = recommend(answers());
+  // textContent, never innerHTML: these strings can contain whatever was typed.
+  for (const key of ['title', 'why', 'caution', 'next']) $(key).textContent = r[key];
+  $('caution').hidden = !r.caution;
+}
+
+function load(name) {
+  for (const [key, value] of Object.entries(EXAMPLES[name])) form.elements[key].value = value;
+  render();
+}
+
+form.addEventListener('input', render);
+form.addEventListener('submit', (e) => e.preventDefault());
+document.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => load(b.dataset.example)));
+
+$('copy').addEventListener('click', async () => {
+  let label = 'Copied';
+  try { await navigator.clipboard.writeText(toText(answers())); } catch { label = "Couldn't copy"; }
+  $('copy').textContent = label;
+  setTimeout(() => { $('copy').textContent = 'Copy as text'; }, 1500);
+});
+
+load('sales');
+</script>
+</body>
+</html>
